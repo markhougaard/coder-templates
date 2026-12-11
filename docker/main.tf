@@ -24,6 +24,24 @@ provider "docker" {
   host = var.docker_socket != "" ? var.docker_socket : null
 }
 
+# Claude Code's login: a long-lived token from `claude setup-token`. Set when the
+# template is pushed (--variables-file, kept outside this repo); Coder stores it
+# and shows it to no one. No default, so a push without it fails instead of
+# quietly logging workspaces out.
+variable "claude_code_oauth_token" {
+  type        = string
+  sensitive   = true
+  description = "Claude Code OAuth token (claude setup-token)"
+}
+
+# GitHub through Coder's external auth (provider ID "github" on the server). A
+# workspace can't be created until the owner has linked GitHub, and git in the
+# workspace gets its token through GIT_ASKPASS. The dotfiles need it to clone
+# the private claude-config.
+data "coder_external_auth" "github" {
+  id = "github"
+}
+
 data "coder_provisioner" "me" {}
 data "coder_workspace" "me" {}
 data "coder_workspace_owner" "me" {}
@@ -111,6 +129,12 @@ resource "coder_agent" "main" {
     interval     = 10
     timeout      = 1
   }
+}
+
+resource "coder_env" "claude_code_oauth_token" {
+  agent_id = coder_agent.main.id
+  name     = "CLAUDE_CODE_OAUTH_TOKEN"
+  value    = var.claude_code_oauth_token
 }
 
 # Mark's dotfiles on every start: coder dotfiles clones (or pulls) the repo into

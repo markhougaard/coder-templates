@@ -24,6 +24,12 @@ with two changes:
   fixed, so creating a workspace asks for nothing.
 - No `GIT_AUTHOR_*`/`GIT_COMMITTER_*` env on the agent: the git identity comes from
   the dotfiles.
+- GitHub through Coder's external auth (provider ID `github`, set up on the server).
+  The template declares it, so a workspace can only be created once its owner has
+  linked GitHub. git in the workspace then gets tokens by itself.
+- Claude Code (installed by the dotfiles) is logged in through
+  `CLAUDE_CODE_OAUTH_TOKEN`, from the sensitive template variable
+  `claude_code_oauth_token`.
 
 The workspace user is `coder` (uid 1000) with passwordless sudo, from the base image.
 
@@ -32,7 +38,14 @@ The workspace user is `coder` (uid 1000) with passwordless sudo, from the base i
 From a machine with the `coder` CLI, logged in to the server:
 
 ```sh
-coder templates push docker -d docker --yes
+coder templates push docker -d docker --variables-file ~/.config/coder-templates/docker.yaml --yes
+```
+
+The variables file holds the template's secret and lives outside this repo
+(mode `600`):
+
+```yaml
+claude_code_oauth_token: "<token from claude setup-token>"
 ```
 
 Running workspaces show as outdated until they are restarted on the new version
