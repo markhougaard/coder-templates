@@ -18,6 +18,12 @@ with two changes:
   dotfiles expect. zsh is the login shell. The image tag is a hash of `build/`, so
   a change there gives a new image on the next workspace start.
 - No JetBrains module. The code-server module (VS Code in the browser) stays.
+- The dotfiles module (1.4.2) applies
+  [markhougaard/dotfiles](https://github.com/markhougaard/dotfiles) on every start:
+  its `install.sh` sets up the shell and links the config. The URI and branch are
+  fixed, so creating a workspace asks for nothing.
+- No `GIT_AUTHOR_*`/`GIT_COMMITTER_*` env on the agent: the git identity comes from
+  the dotfiles.
 
 The workspace user is `coder` (uid 1000) with passwordless sudo, from the base image.
 
